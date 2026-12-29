@@ -1,10 +1,4 @@
 // 1.0
-// Notes
-// First version of helper bot 
-// Transferred from nagomi bot
-// Yet to be fully tested
-// Different version logging system
-// All versions will be logged in versions.txt file in the root directory of the project
 import "dotenv/config";
 import { ActivityType, Client, PresenceUpdateStatus } from "seyfert";
 const client = new Client({
