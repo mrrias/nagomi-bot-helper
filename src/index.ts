@@ -1,3 +1,17 @@
+
+// 1.0
+
+
+// Notes
+// First version of helper bot 
+// Transferred from nagomi bot
+
+// Yet to be fully tested
+
+// Different version logging system
+// All versions will be logged in versions.txt file in the root directory of the project
+
+
 import "dotenv/config";
 
 import {
@@ -28,6 +42,12 @@ process.on("uncaughtException", error => {
 });
 
 async function startBot() {
+  if (!process.env.BOT_TOKEN?.trim()) {
+    console.error("[BUG-BOT] BOT_TOKEN is required. Add it to the .env file.");
+    process.exitCode = 1;
+    return;
+  }
+
   try {
     await client.start();
     console.log("[BUG-BOT] Bot started successfully.");
@@ -35,7 +55,7 @@ async function startBot() {
     console.log("[BUG-BOT] Application commands uploaded successfully.");
   } catch (error) {
     console.error("[BUG-BOT] Failed to start:", error);
-    process.exitCode = 1;
+    process.exit(1);
   }
 }
 

@@ -19,6 +19,11 @@ process.on("uncaughtException", error => {
     process.exit(1);
 });
 async function startBot() {
+    if (!process.env.BOT_TOKEN?.trim()) {
+        console.error("[BUG-BOT] BOT_TOKEN is required. Add it to the .env file.");
+        process.exitCode = 1;
+        return;
+    }
     try {
         await client.start();
         console.log("[BUG-BOT] Bot started successfully.");
@@ -27,7 +32,7 @@ async function startBot() {
     }
     catch (error) {
         console.error("[BUG-BOT] Failed to start:", error);
-        process.exitCode = 1;
+        process.exit(1);
     }
 }
 void startBot();

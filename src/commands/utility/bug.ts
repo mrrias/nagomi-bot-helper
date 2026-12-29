@@ -17,11 +17,10 @@ import {
 
 const targetChannelId =
   process.env.BUG_TARGET_CHANNEL_ID ?? "1581831051758538812";
-const reportRecipientId =
-  process.env.BUG_REPORT_RECIPIENT_ID ?? "1323481572032249933";
+const devUserId = process.env.DEV_USER_ID;
 
 @Declare({
-  name: "bug",
+  name: "bug-report",
   description: "Report a bug to the developer team."
 })
 export default class BugReportCommand extends Command {
@@ -61,6 +60,15 @@ export async function sendBugReport(
   reason: string,
   screenshot?: string
 ) {
+  if (!devUserId) {
+    ctx.client.logger.error("[BUG-REPORT] DEV_USER_ID is not configured.");
+    await ctx.write({
+      content: "Bug reporting is not configured. Please contact a server administrator.",
+      flags: MessageFlags.Ephemeral
+    });
+    return;
+  }
+
   try {
     const embed = new Embed()
       .setColor(0xff99e9)
@@ -77,10 +85,10 @@ export async function sendBugReport(
     }
 
     await ctx.client.messages.write(targetChannelId, {
-      content: `<@${reportRecipientId}>`,
+      content: `<@${devUserId}>`,
       allowed_mentions: {
         parse: [],
-        users: [reportRecipientId]
+        users: [devUserId]
       },
       embeds: [embed],
       components: bugReportComponents()

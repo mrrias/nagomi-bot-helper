@@ -6,7 +6,7 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 };
 import { ActionRow, Button, ButtonStyle, Command, Declare, Embed, FileUpload, Label, MessageFlags, Modal, TextInput, TextInputStyle } from "seyfert";
 const targetChannelId = process.env.BUG_TARGET_CHANNEL_ID ?? "1581831051758538812";
-const reportRecipientId = process.env.BUG_REPORT_RECIPIENT_ID ?? "1323481572032249933";
+const devUserId = process.env.DEV_USER_ID;
 let BugReportCommand = class BugReportCommand extends Command {
     async run(ctx) {
         const modal = new Modal()
@@ -35,12 +35,20 @@ let BugReportCommand = class BugReportCommand extends Command {
 };
 BugReportCommand = __decorate([
     Declare({
-        name: "bug",
+        name: "bug-report",
         description: "Report a bug to the developer team."
     })
 ], BugReportCommand);
 export default BugReportCommand;
 export async function sendBugReport(ctx, reason, screenshot) {
+    if (!devUserId) {
+        ctx.client.logger.error("[BUG-REPORT] DEV_USER_ID is not configured.");
+        await ctx.write({
+            content: "Bug reporting is not configured. Please contact a server administrator.",
+            flags: MessageFlags.Ephemeral
+        });
+        return;
+    }
     try {
         const embed = new Embed()
             .setColor(0xff99e9)
@@ -55,10 +63,10 @@ export async function sendBugReport(ctx, reason, screenshot) {
             embed.setImage(screenshot);
         }
         await ctx.client.messages.write(targetChannelId, {
-            content: `<@${reportRecipientId}>`,
+            content: `<@${devUserId}>`,
             allowed_mentions: {
                 parse: [],
-                users: [reportRecipientId]
+                users: [devUserId]
             },
             embeds: [embed],
             components: bugReportComponents()

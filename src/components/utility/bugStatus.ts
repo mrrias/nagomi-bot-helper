@@ -13,10 +13,28 @@ export default class BugReportStatus extends ComponentCommand {
 
   async run(ctx: ComponentContext<"Button">) {
     const loggingChannelId = process.env.BUG_LOGGING_CHANNEL;
+    const devUserId = process.env.DEV_USER_ID;
 
-    if (ctx.channelId !== targetChannelId) {
+    if (!devUserId) {
+      ctx.client.logger.error("[BUG-REPORT] DEV_USER_ID is not configured.");
+      await ctx.write({
+        content: "Bug report actions are not configured. Please contact a server administrator.",
+        flags: MessageFlags.Ephemeral
+      });
+      return;
+    }
+
+    if (!ctx.inGuild() || ctx.channelId !== targetChannelId) {
       await ctx.write({
         content: "Bug report buttons can only be used in the bug report channel.",
+        flags: MessageFlags.Ephemeral
+      });
+      return;
+    }
+
+    if (ctx.author.id !== devUserId) {
+      await ctx.write({
+        content: "Only the configured developer can use bug report actions.",
         flags: MessageFlags.Ephemeral
       });
       return;
@@ -46,6 +64,7 @@ export default class BugReportStatus extends ComponentCommand {
 
     try {
       embed.setColor(isDone ? 0x57f287 : 0xfee75c);
+      embed.addFields({ name: "Status", value: status });
 
       await ctx.client.messages.write(loggingChannelId, {
         embeds: [embed]
